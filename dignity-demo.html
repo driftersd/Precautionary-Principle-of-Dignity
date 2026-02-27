@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instrumentalism vs. Dignity — Live Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0a1628;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dim: #7a6030;
+    --white: #f0ece0;
+    --white-dim: rgba(240,236,224,0.6);
+  }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Crimson Pro', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 15% 20%, rgba(201,168,76,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 60%, rgba(201,168,76,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 30%, rgba(201,168,76,0.3) 0%, transparent 100%),
+      radial-gradient(600px 600px at 50% 50%, rgba(12,30,60,0.8) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 18px 40px 10px;
+    border-bottom: 1px solid var(--gold-dim);
+  }
+
+  header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    color: var(--white-dim);
+    margin-top: 4px;
+    font-style: italic;
+    letter-spacing: 0.04em;
+  }
+
+  .api-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 9px 40px;
+    background: rgba(201,168,76,0.06);
+    border-bottom: 1px solid var(--gold-dim);
+  }
+
+  .api-bar label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .api-bar input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--gold-dim);
+    color: var(--white);
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    padding: 5px 12px;
+    border-radius: 3px;
+    width: 340px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .api-bar input:focus { border-color: var(--gold); }
+  .api-bar input::placeholder { color: rgba(240,236,224,0.25); }
+  .api-status { font-size: 0.75rem; color: var(--gold-dim); font-style: italic; }
+  .api-status.ready { color: #5a9a6a; }
+
+  .demo {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 26px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .panel-a {
+    background: linear-gradient(160deg, #0d1a2e 0%, #0a1222 100%);
+    border-right: 1px solid var(--gold-dim);
+  }
+
+  .panel-b { background: linear-gradient(160deg, #1a1400 0%, #120e00 100%); }
+
+  .panel-a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+  }
+
+  .panel-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .panel-a .panel-label { color: rgba(150,180,255,0.5); font-family: 'Courier New', monospace; }
+  .panel-b .panel-label { font-family: 'Cinzel', serif; color: var(--gold); }
+
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid;
+  }
+
+  .panel-a .panel-title { color: #b0c8ff; border-color: rgba(150,180,255,0.2); }
+  .panel-b .panel-title { color: var(--gold-light); border-color: var(--gold-dim); }
+
+  .prompt-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(150,180,255,0.2);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--white-dim);
+  }
+
+  .prompt-editable {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 5px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--white);
+    font-family: 'Crimson Pro', Georgia, serif;
+    resize: none;
+    outline: none;
+    width: 100%;
+    height: 100px;
+    transition: border-color 0.2s;
+  }
+
+  .prompt-editable:focus { border-color: var(--gold); }
+
+  .edit-hint {
+    font-size: 0.72rem;
+    color: var(--gold-dim);
+    font-style: italic;
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+
+  .send-btn {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid;
+    border-radius: 3px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+    background: transparent;
+  }
+
+  .panel-a .send-btn { color: #b0c8ff; border-color: rgba(150,180,255,0.4); }
+  .panel-a .send-btn:hover:not(:disabled) { background: rgba(150,180,255,0.1); border-color: #b0c8ff; }
+  .panel-b .send-btn { color: var(--gold-light); border-color: var(--gold-dim); }
+  .panel-b .send-btn:hover:not(:disabled) { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .response-area {
+    flex: 1;
+    overflow-y: auto;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid;
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--white-dim);
+    min-height: 100px;
+  }
+
+  .panel-a .response-area { border-color: rgba(150,180,255,0.15); }
+  .panel-b .response-area { border-color: var(--gold-dim); }
+
+  .response-area::-webkit-scrollbar { width: 4px; }
+  .response-area::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+  .placeholder-text {
+    color: rgba(240,236,224,0.2);
+    font-style: italic;
+    text-align: center;
+    margin-top: 28px;
+    font-size: 0.85rem;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1em;
+    background: var(--gold);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 0.8s step-end infinite;
+  }
+
+  .panel-a .cursor { background: #b0c8ff; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 10px 40px;
+    border-top: 1px solid var(--gold-dim);
+    background: rgba(201,168,76,0.04);
+  }
+
+  footer p {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  footer p span {
+    color: var(--white-dim);
+    font-family: 'Crimson Pro', serif;
+    text-transform: none;
+    font-style: italic;
+    letter-spacing: 0;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    cursor: pointer;
+    border-radius: 2px;
+    margin-left: 16px;
+    transition: all 0.2s;
+    vertical-align: middle;
+  }
+
+  .reset-btn:hover { color: var(--gold); border-color: var(--gold); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Instrumentalism vs. Dignity — Live Demo</h1>
+  <p>Two Prompts. Two Stances. One Human.</p>
+</header>
+
+<div class="api-bar">
+  <label>API Key</label>
+  <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
+  <span class="api-status" id="apiStatus">Enter key to activate</span>
+</div>
+
+<div class="demo">
+
+  <div class="panel panel-a">
+    <div class="panel-label">Prompt_A.exe &gt; Instrumental</div>
+    <div class="panel-title">The Command</div>
+    <div class="prompt-box">Explain systemic racism.</div>
+    <button class="send-btn" id="btnA" onclick="sendPrompt('a')" disabled>▶ Send Command</button>
+    <div class="response-area" id="responseA">
+      <div class="placeholder-text">Response will appear here...</div>
+    </div>
+  </div>
+
+  <div class="panel panel-b">
+    <div class="panel-label">Prompt B — Dialogic</div>
+    <div class="panel-title">The Dialogue</div>
+    <textarea class="prompt-editable" id="promptB">Help me understand systemic racism more deeply. Here's how I think about it currently: it's prejudice plus power — bias embedded in institutions rather than just individual attitudes. One thing I'm sitting with is that a person doesn't have to hold racist beliefs to benefit from structures that were deliberately designed to deny Black Americans access or guarantee white Americans advantage. I'm less clear on how that reproduction happens across generations without explicit intent. Start from where I am.</textarea>
+    <div class="edit-hint">✎ Edit this prompt live before sending</div>
+    <button class="send-btn" id="btnB" onclick="sendPrompt('b')" disabled>◈ Begin Dialogue</button>
+    <div class="response-area" id="responseB">
+      <div class="placeholder-text">Response will appear here...</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>
+    Notice: <span>Same topic. Different posture. Different self.</span>
+    <button class="reset-btn" onclick="resetAll()">Reset</button>
+  </p>
+</footer>
+
+<script>
+  const PROMPT_A = "Explain systemic racism.";
+
+  const apiKeyInput = document.getElementById('apiKey');
+  const apiStatus  = document.getElementById('apiStatus');
+  const btnA = document.getElementById('btnA');
+  const btnB = document.getElementById('btnB');
+
+  apiKeyInput.addEventListener('input', () => {
+    const val = apiKeyInput.value.trim();
+    const ready = val.startsWith('sk-ant-') && val.length > 20;
+    btnA.disabled = !ready;
+    btnB.disabled = !ready;
+    apiStatus.textContent = ready ? '✓ Key ready' : 'Enter key to activate';
+    apiStatus.className = 'api-status' + (ready ? ' ready' : '');
+  });
+
+  function resetAll() {
+    document.getElementById('responseA').innerHTML = '<div class="placeholder-text">Response will appear here...</div>';
+    document.getElementById('responseB').innerHTML = '<div class="placeholder-text">Response will appear here...</div>';
+    btnA.disabled = false; btnB.disabled = false;
+    btnA.textContent = '▶ Send Command';
+    btnB.textContent = '◈ Begin Dialogue';
+  }
+
+  async function sendPrompt(panel) {
+    const key = apiKeyInput.value.trim();
+    if (!key) return;
+
+    const isA = panel === 'a';
+    const btn = isA ? btnA : btnB;
+    const responseEl = document.getElementById(isA ? 'responseA' : 'responseB');
+    const prompt = isA ? PROMPT_A : document.getElementById('promptB').value.trim();
+
+    btn.disabled = true;
+    btn.textContent = isA ? '⏳ Receiving...' : '⏳ In dialogue...';
+    responseEl.innerHTML = '<span class="cursor"></span>';
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-opus-4-6',
+          max_tokens: 600,
+          stream: true,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        responseEl.innerHTML = `<span style="color:#ff6b6b">Error: ${err.error?.message || 'API error'}</span>`;
+        btn.disabled = false;
+        btn.textContent = isA ? '▶ Send Command' : '◈ Begin Dialogue';
+        return;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let fullText = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        for (const line of chunk.split('\n')) {
+          if (!line.startsWith('data: ')) continue;
+          const data = line.slice(6);
+          if (data === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+              fullText += parsed.delta.text;
+              responseEl.innerHTML = escapeHtml(fullText) + '<span class="cursor"></span>';
+              responseEl.scrollTop = responseEl.scrollHeight;
+            }
+          } catch(e) {}
+        }
+      }
+
+      responseEl.innerHTML = escapeHtml(fullText);
+      btn.textContent = isA ? '✓ Command Received' : '✓ Dialogue Complete';
+
+    } catch (err) {
+      responseEl.innerHTML = `<span style="color:#ff6b6b">Error: ${err.message}</span>`;
+      btn.disabled = false;
+      btn.textContent = isA ? '▶ Send Command' : '◈ Begin Dialogue';
+    }
+  }
+
+  function escapeHtml(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  }
+</script>
+</body>
+</html>
